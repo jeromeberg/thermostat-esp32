@@ -120,8 +120,12 @@ This thermostat is designed to replace conventional wired ON/OFF thermostats tha
 > [!CAUTION]
 > Turn off your main power before doing any electrical work.
 
-| Contact | Description    |
-|---------|----------------|
-| NO      | Normally open  |
-| COM     | Common         |
-| NC      | Normally closed |
+Connect the two wires of your old thermostat to the relay's **NO** and **COM** terminals. Polarity doesn't matter.
+
+| Contact | Description     | Connection     |
+|---------|-----------------|----------------|
+| NO      | Normally open   | Boiler wire    |
+| COM     | Common          | Boiler wire    |
+| NC      | Normally closed | Not connected  |
+
+When heating is needed, the relay closes NO and COM and the boiler starts. If the ESP32 is off or rebooting, the relay stays open and the boiler stays off.
