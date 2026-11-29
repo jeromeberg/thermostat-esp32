@@ -6,17 +6,27 @@ The case is 3D printed and the project can be assembled for less than $20.
 
 
 > [!WARNING]
-> This is an hobby project. I decline any responsibility for potential damages to your boiler, electrical installation and/or injuries that could result from this project. Use at your own risk.
+> This is a hobby project. I decline any responsibility for potential damages to your boiler, electrical installation and/or injuries that could result from this project. Use at your own risk.
 
 ## Features
 
-- 4 modes: off, schedule, manual, away
-- Week schedule
-- Web UI
-- Hysteresis
-- Home Assistant integration via MQTT
-- Easy setup via QR code
-- REST API
+- 4 modes: off, schedule, manual, away.
+- Week schedule.
+- Settings and schedule kept after a reboot.
+- Web UI.
+- Hysteresis.
+- Easy setup via QR code.
+- REST API.
+
+### Upcoming
+
+- [ ] Relay control.
+- [ ] Home Assistant integration via MQTT.
+- [ ] Add status message (e.g. "override until --:--") on display.
+- [ ] History (export, view).
+- [ ] Text configuration (import and export).
+- [ ] Improve documentation: screenshots, better instructions.
+- [ ] Add 3d files to print case.
 
 ## Use
 
@@ -49,7 +59,7 @@ pio run -d firmware
 
 # upload to esp32 (firmware and web ui)
 pio run -d firmware -t upload
-pio run -d ../firmware -t uploadfs
+pio run -d firmware -t uploadfs
 
 # run tests
 pio test -d firmware -e native
