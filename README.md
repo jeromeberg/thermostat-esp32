@@ -1,22 +1,28 @@
 # thermostat-esp32
 
-An open-source DIY smart thermostat designed to replace conventional wired ON/OFF thermostats, fully compatible with Home Assistant and built with an ESP32.
+An open-source DIY smart thermostat built on an ESP32, with a web UI and Home Assistant integration.
 
-The case is 3D printed and the project can be assembled for less than $20.
-
+The case is 3D printed and the project can be assembled for less than $25.
 
 > [!WARNING]
 > This is a hobby project. I decline any responsibility for potential damages to your boiler, electrical installation and/or injuries that could result from this project. Use at your own risk.
 
+<table>
+<tr>
+<td><img src="./docs/assets/schedule.png" alt="Web UI" width="300px" /></td>
+<td><img src="./docs/assets/ha.png" alt="Home Assistant" width="300px" /><td>
+</tr>
+</table>
+
 ## Features
 
-- 4 modes: off, schedule, manual, away.
-- Week schedule (2 presets, 6 slots per day).
+- 4 modes: off, schedule (auto), manual (heat), away.
+- Week schedule (2 presets, max 6 slots per day).
 - Home Assistant integration via MQTT.
-- Settings and schedule kept after a reboot.
 - Web UI.
-- Hysteresis.
-- Easy setup via QR code.
+- Settings and schedule kept after a reboot.
+- Configurable: hysteresis, sensor offset...
+- Easy setup via QR code (Wi-Fi AP).
 - REST API.
 
 ## Use
