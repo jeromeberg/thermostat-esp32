@@ -164,6 +164,32 @@ static const char* errorText(uint8_t errors, NetworkState network) {
     return nullptr;
 }
 
+static void formatClock(uint32_t when, const char* format, char* out,
+                        size_t size) {
+    time_t t = when;
+    struct tm local;
+    localtime_r(&t, &local);
+    strftime(out, size, format, &local);
+}
+
+/** Writes an empty string when there is nothing to show. */
+static void formatStatus(const Thermostat& thermostat, const LocalTime& now,
+                         char* out, size_t size) {
+    const RuntimeState& state = thermostat.state;
+    out[0] = '\0';
+
+    if (state.overrideActive) {
+        formatClock(state.overrideUntil, "Override until %H:%M", out, size);
+        return;
+    }
+    if (thermostat.settings.mode == Mode::Auto && state.timeValid) {
+        uint32_t next = nextSlotStart(thermostat.schedule, now);
+        if (next != 0) {
+            formatClock(next, "Next slot at %H:%M", out, size);
+        }
+    }
+}
+
 static void printTempX10(int16_t tempX10) { display.print(tempX10 / 10.0f, 1); }
 
 static void printRight(const char* text, int16_t y) {
@@ -251,7 +277,13 @@ static void drawMainScreen(const Thermostat& thermostat, const LocalTime& now,
     const char* error = errorText(computeErrors(thermostat), network);
     if (error != nullptr) {
         printWrapped(error, ERROR_TEXT_Y);
+        return;
     }
+
+    char status[LINE_CHARS + 1];
+    formatStatus(thermostat, now, status, sizeof(status));
+    display.setCursor(0, ERROR_TEXT_Y);
+    display.print(status);
 }
 
 static void drawMenuRow(Mode mode, bool selected, bool active) {
