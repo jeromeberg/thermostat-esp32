@@ -4,6 +4,7 @@
 #include "display.h"
 #include "mqtt.h"
 #include "network.h"
+#include "relay.h"
 #include "sensor.h"
 #include "settings.h"
 #include "thermostat.h"
@@ -76,6 +77,7 @@ static void saveIfDue() {
 }
 
 void setup() {
+    setupRelay();
     thermostat.settings = loadSettings();
     thermostat.schedule = loadSchedule();
     setupSensor();
@@ -97,6 +99,7 @@ void loop() {
     LocalTime now = localTimeNow();
     bool screenChanged = updateButtons(now);
     refreshState(thermostat, now);
+    thermostat.state.relayOn = updateRelay(thermostat.state.heating);
 
     if (networkChanged || sensorUpdated || screenChanged || isRedrawDue()) {
         redraw(now);

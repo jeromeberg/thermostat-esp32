@@ -126,6 +126,7 @@ function buildState() {
     overrideTempX10: state.override ? state.override.tempX10 : null,
     overrideUntil: state.override ? isoLocalTime(new Date(state.override.until * 1000)) : null,
     heating: state.heating,
+    relayOn: state.heating,
     timeValid: true,
     time: isoLocalTime(new Date()),
     errors: settings.mode === "auto" && isScheduleEmpty() ? ["schedule_empty"] : [],

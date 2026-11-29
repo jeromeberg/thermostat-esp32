@@ -241,7 +241,7 @@ static void drawMainScreen(const Thermostat& thermostat, const LocalTime& now,
     printRight(modeLabel(settings.mode), 0);
     drawTarget(state.effectiveTargetX10);
 
-    if (state.heating) {
+    if (state.relayOn) {
         display.drawBitmap(SCREEN_WIDTH - HEAT_ICON_SIZE, 16, HEAT_ICON,
                            HEAT_ICON_SIZE, HEAT_ICON_SIZE, SSD1306_WHITE);
     }

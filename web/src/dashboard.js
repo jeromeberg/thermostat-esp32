@@ -47,7 +47,7 @@ function renderState(state) {
   $("target").textContent = formatTemp(state.targetX10);
   $("current").textContent = formatTemp(state.currentTempX10);
   $("humidity").textContent = state.humidity === null ? "--" : `${state.humidity} %`;
-  $("heating").textContent = state.heating ? "On" : "Off";
+  $("heating").textContent = state.relayOn ? "On" : "Off";
   renderOverride(state);
 
   const adjustable = canAdjustTarget(state);

@@ -9,7 +9,7 @@
 constexpr int16_t TEMP_STEP_X10 = 5;
 constexpr uint8_t DEVICE_NAME_SIZE = 32;
 constexpr uint8_t MODE_COUNT = 4;
-
+constexpr uint32_t MIN_RELAY_CYCLE_MS = 3UL * 60 * 1000; // protection
 constexpr uint8_t ERROR_NO_TIME = 1 << 0;
 constexpr uint8_t ERROR_SCHEDULE_EMPTY = 1 << 1;
 constexpr uint8_t ERROR_SENSOR = 1 << 2;
@@ -35,7 +35,9 @@ struct RuntimeState {
     bool overrideActive;
     int16_t overrideTempX10;
     uint32_t overrideUntil;
+    /** Heating demand from the hysteresis; the relay may lag it. */
     bool heating;
+    bool relayOn;
     bool timeValid;
     uint32_t configVersion;
 };
@@ -79,6 +81,8 @@ int16_t toX10(float temp);
 
 bool isScheduleAvailable(const Thermostat& thermostat);
 int16_t computeTarget(const Thermostat& thermostat, const LocalTime& now);
+/** Keeps the relay as it is until it has held that state for MIN_RELAY_CYCLE_MS. */
+bool computeRelay(bool relayOn, bool demand, uint32_t heldForMs);
 bool computeHeating(bool wasHeating, bool sensorOk, int16_t currentX10,
                     int16_t targetX10, int16_t hysteresisX10);
 uint8_t computeErrors(const Thermostat& thermostat);

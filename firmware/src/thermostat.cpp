@@ -171,6 +171,13 @@ int16_t computeTarget(const Thermostat& thermostat, const LocalTime& now) {
     return clampTarget(modeTarget(thermostat, now), thermostat.settings);
 }
 
+bool computeRelay(bool relayOn, bool demand, uint32_t heldForMs) {
+    if (demand == relayOn || heldForMs < MIN_RELAY_CYCLE_MS) {
+        return relayOn;
+    }
+    return demand;
+}
+
 bool computeHeating(bool wasHeating, bool sensorOk, int16_t currentX10,
                     int16_t targetX10, int16_t hysteresisX10) {
     if (!sensorOk) {

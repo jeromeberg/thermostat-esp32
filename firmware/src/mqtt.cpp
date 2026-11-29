@@ -348,7 +348,7 @@ static PublishedState currentState() {
         out.currentX10 = state.currentTempX10;
         out.humidity = state.humidity;
     }
-    out.heating = state.heating;
+    out.heating = state.relayOn;
     return out;
 }
 

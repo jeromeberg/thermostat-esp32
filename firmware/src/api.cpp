@@ -104,6 +104,7 @@ static void buildState(JsonDocument& doc) {
     doc["targetX10"] = thermostat->state.effectiveTargetX10;
     addOverride(doc);
     doc["heating"] = thermostat->state.heating;
+    doc["relayOn"] = thermostat->state.relayOn;
     doc["timeValid"] = thermostat->state.timeValid;
     addTime(doc);
     addErrors(doc["errors"].to<JsonArray>(), computeErrors(*thermostat));

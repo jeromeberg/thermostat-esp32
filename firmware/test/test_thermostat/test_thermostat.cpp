@@ -327,6 +327,21 @@ static void test_mode_from_ha_preset() {
     }
 }
 
+static void test_relay_follows_demand_after_min_cycle() {
+    TEST_ASSERT_TRUE(computeRelay(false, true, MIN_RELAY_CYCLE_MS));
+    TEST_ASSERT_FALSE(computeRelay(true, false, MIN_RELAY_CYCLE_MS));
+}
+
+static void test_relay_holds_state_within_min_cycle() {
+    TEST_ASSERT_FALSE(computeRelay(false, true, MIN_RELAY_CYCLE_MS - 1));
+    TEST_ASSERT_TRUE(computeRelay(true, false, MIN_RELAY_CYCLE_MS - 1));
+}
+
+static void test_relay_unchanged_when_demand_matches() {
+    TEST_ASSERT_TRUE(computeRelay(true, true, 0));
+    TEST_ASSERT_FALSE(computeRelay(false, false, 0));
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_defaults_are_valid);
@@ -343,6 +358,9 @@ int main() {
     RUN_TEST(test_heating_turns_off_at_upper_threshold);
     RUN_TEST(test_heating_keeps_previous_value_in_dead_band);
     RUN_TEST(test_heating_off_on_sensor_error);
+    RUN_TEST(test_relay_follows_demand_after_min_cycle);
+    RUN_TEST(test_relay_holds_state_within_min_cycle);
+    RUN_TEST(test_relay_unchanged_when_demand_matches);
     RUN_TEST(test_refresh_state_sets_target_and_heating);
     RUN_TEST(test_refresh_state_no_heating_on_sensor_error);
     RUN_TEST(test_sensor_offset_is_applied);
