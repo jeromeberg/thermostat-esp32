@@ -11,22 +11,13 @@ The case is 3D printed and the project can be assembled for less than $20.
 ## Features
 
 - 4 modes: off, schedule, manual, away.
-- Week schedule.
+- Week schedule (2 presets, 6 slots per day).
+- Home Assistant integration via MQTT.
 - Settings and schedule kept after a reboot.
 - Web UI.
 - Hysteresis.
 - Easy setup via QR code.
 - REST API.
-
-### Upcoming
-
-- [ ] Relay control.
-- [ ] Home Assistant integration via MQTT.
-- [ ] Add status message (e.g. "override until --:--") on display.
-- [ ] History (export, view).
-- [ ] Text configuration (import and export).
-- [ ] Improve documentation: screenshots, better instructions.
-- [ ] Add 3d files to print case.
 
 ## Use
 
@@ -41,13 +32,21 @@ On first boot, the thermostat opens a Wi-Fi AP named `Thermostat` (password: `se
 ### Controls
 
 - **+ / -**: control target temperature. In schedule mode: overrides until next slot begins.
-- **OK**: open the mode menu.
+- **OK**: open the mode menu. Use +/- to select mode, OK to confirm.
 
 ### Web
 
 The web UI is accessible at `http://<device>.local` on your local network.
 
 Default: `http://thermostat.local`.
+
+### Home Assistant
+
+**Requirements**: Home Assistant, MQTT broker (e.g. Mosquitto).
+
+Set up the broker in **Settings** > **Home Assistant (MQTT)** on the web UI.
+
+It appears in Home Assistant as a climate entitity.
 
 ## Firmware
 
@@ -57,9 +56,8 @@ Default: `http://thermostat.local`.
 # build
 pio run -d firmware
 
-# upload to esp32 (firmware and web ui)
-pio run -d firmware -t upload
-pio run -d firmware -t uploadfs
+# upload to esp32
+pio run -d firmware -t upload && pio run -d firmware -t uploadfs
 
 # run tests
 pio test -d firmware -e native

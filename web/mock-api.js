@@ -31,6 +31,8 @@ const state = {
   configVersion: 0,
 };
 
+const mqtt = { host: "", port: 1883, user: "", password: "" };
+
 const startedAt = Date.now();
 
 /** Weekday 0 is Monday, as on the device. */
@@ -182,6 +184,18 @@ function handleApi(method, url, body) {
       },
     ];
   }
+  if (route === "GET /api/mqtt") {
+    return [
+      200,
+      {
+        host: mqtt.host,
+        port: mqtt.port,
+        user: mqtt.user,
+        hasPassword: mqtt.password !== "",
+        status: mqtt.host ? "connected" : "disabled",
+      },
+    ];
+  }
   if (route === "GET /api/setup/status") return [200, { status: "connected", error: "" }];
 
   if (body === undefined) return [400, { error: "invalid JSON" }];
@@ -207,6 +221,13 @@ function handleApi(method, url, body) {
   if (route === "PUT /api/settings") {
     const error = applySettings(body);
     return error ? [400, { error }] : [200, getSettings()];
+  }
+  if (route === "PUT /api/mqtt") {
+    if (body.port !== undefined && !(Number.isInteger(body.port) && body.port >= 1 && body.port <= 65535)) {
+      return [400, { error: "port must be between 1 and 65535" }];
+    }
+    Object.assign(mqtt, body);
+    return handleApi("GET", "/api/mqtt");
   }
   if (route === "PUT /api/schedule") {
     const days = body.days.map((day) => [...day].sort((a, b) => a.startMin - b.startMin));

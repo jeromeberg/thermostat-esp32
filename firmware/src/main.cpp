@@ -2,6 +2,7 @@
 
 #include "buttons.h"
 #include "display.h"
+#include "mqtt.h"
 #include "network.h"
 #include "sensor.h"
 #include "settings.h"
@@ -51,6 +52,7 @@ static bool updateButtons(const LocalTime& now) {
 static bool updateConnectivity() {
     updateNetwork();
     updateWeb();
+    updateMqtt();
     thermostat.state.timeValid = isTimeValid();
 
     NetworkState network = networkState();
@@ -82,6 +84,7 @@ void setup() {
 
     setupNetwork(thermostat.settings.deviceName);
     startWebServer(thermostat);
+    setupMqtt(thermostat);
     lastNetwork = networkState();
     LocalTime now = localTimeNow();
     refreshState(thermostat, now);

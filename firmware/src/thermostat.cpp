@@ -312,3 +312,48 @@ bool clampPresets(Schedule& schedule, const Settings& settings) {
     }
     return changed;
 }
+
+const char* haHvacMode(Mode mode) {
+    switch (mode) {
+        case Mode::Off:
+            return "off";
+        case Mode::Auto:
+            return "auto";
+        case Mode::Manual:
+        case Mode::Away:
+            return "heat";
+    }
+    return "off";
+}
+
+const char* haPreset(Mode mode) { return mode == Mode::Away ? "away" : "none"; }
+
+bool modeFromHaHvac(const char* name, Mode& mode) {
+    if (name == nullptr) {
+        return false;
+    }
+    if (strcmp(name, "off") == 0) {
+        mode = Mode::Off;
+    } else if (strcmp(name, "auto") == 0) {
+        mode = Mode::Auto;
+    } else if (strcmp(name, "heat") == 0) {
+        mode = Mode::Manual;
+    } else {
+        return false;
+    }
+    return true;
+}
+
+bool modeFromHaPreset(Mode current, const char* name, Mode& mode) {
+    if (name == nullptr) {
+        return false;
+    }
+    if (strcmp(name, "away") == 0) {
+        mode = Mode::Away;
+    } else if (strcmp(name, "none") == 0) {
+        mode = current == Mode::Away ? Mode::Auto : current;
+    } else {
+        return false;
+    }
+    return true;
+}

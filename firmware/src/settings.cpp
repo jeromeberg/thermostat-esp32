@@ -187,3 +187,41 @@ void saveWifiCredentials(const WifiCredentials& credentials) {
     prefs.putString("pass", credentials.pass);
     prefs.end();
 }
+
+static const char* MQTT_NAMESPACE = "mqtt";
+
+static void readString(Preferences& prefs, const char* key, char* out,
+                       size_t size) {
+    if (prefs.isKey(key)) {
+        prefs.getString(key, out, size);
+    }
+}
+
+MqttConfig loadMqttConfig() {
+    MqttConfig config = {};
+    config.port = MQTT_DEFAULT_PORT;
+    Preferences prefs;
+    if (!prefs.begin(MQTT_NAMESPACE, true)) {
+        return config;
+    }
+
+    readString(prefs, "host", config.host, sizeof(config.host));
+    config.port = prefs.getUShort("port", MQTT_DEFAULT_PORT);
+    readString(prefs, "user", config.user, sizeof(config.user));
+    readString(prefs, "pass", config.pass, sizeof(config.pass));
+    prefs.end();
+    return config;
+}
+
+void saveMqttConfig(const MqttConfig& config) {
+    Preferences prefs;
+    if (!prefs.begin(MQTT_NAMESPACE, false)) {
+        return;
+    }
+
+    prefs.putString("host", config.host);
+    prefs.putUShort("port", config.port);
+    prefs.putString("user", config.user);
+    prefs.putString("pass", config.pass);
+    prefs.end();
+}

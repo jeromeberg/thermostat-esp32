@@ -35,3 +35,25 @@
   <button type="submit">Save</button>
   <p id="settings-message" class="message"></p>
 </form>
+<form id="mqtt-form" class="card">
+  <h2>Home Assistant (MQTT)</h2>
+  <label
+    >Broker host (empty to disable)
+    <input name="host" maxlength="63" autocomplete="off" />
+  </label>
+  <label
+    >Port
+    <input name="port" type="number" min="1" max="65535" required />
+  </label>
+  <label
+    >User
+    <input name="user" maxlength="32" autocomplete="off" />
+  </label>
+  <label
+    >Password
+    <input name="password" type="password" maxlength="64" autocomplete="new-password" />
+  </label>
+  <p id="mqtt-status" class="label"></p>
+  <button type="submit">Save</button>
+  <p id="mqtt-message" class="message"></p>
+</form>

@@ -7,6 +7,7 @@
 #include <time.h>
 #include <uri/UriBraces.h>
 
+#include "mqtt.h"
 #include "network.h"
 #include "settings.h"
 
@@ -414,6 +415,64 @@ static void handlePutPreset() {
     sendJson(200, out);
 }
 
+static void sendMqtt() {
+    const MqttConfig& config = mqttConfig();
+    JsonDocument doc;
+    doc["host"] = config.host;
+    doc["port"] = config.port;
+    doc["user"] = config.user;
+    doc["hasPassword"] = config.pass[0] != '\0';
+    doc["status"] = mqttStatusName(mqttStatus());
+    sendJson(200, doc);
+}
+
+/** An absent field is fine. false if present but not a string that fits. */
+static bool readStringField(JsonObjectConst body, const char* key, char* out,
+                            size_t size) {
+    JsonVariantConst value = body[key];
+    if (value.isNull()) {
+        return true;
+    }
+    if (!value.is<const char*>() || strlen(value.as<const char*>()) >= size) {
+        return false;
+    }
+    snprintf(out, size, "%s", value.as<const char*>());
+    return true;
+}
+
+/** Partial object: only the fields sent change. An empty host disables MQTT. */
+static void handlePutMqtt() {
+    JsonDocument doc;
+    if (!parseBody(doc)) {
+        return;
+    }
+
+    JsonObjectConst body = doc.as<JsonObjectConst>();
+    MqttConfig next = mqttConfig();
+    if (!readStringField(body, "host", next.host, sizeof(next.host))) {
+        sendError(400, "host must be a string of at most 63 characters");
+        return;
+    }
+    if (!readStringField(body, "user", next.user, sizeof(next.user))) {
+        sendError(400, "user must be a string of at most 32 characters");
+        return;
+    }
+    if (!readStringField(body, "password", next.pass, sizeof(next.pass))) {
+        sendError(400, "password must be a string of at most 64 characters");
+        return;
+    }
+    if (!body["port"].isNull()) {
+        if (!isIntInRange(body["port"], 1, UINT16_MAX)) {
+            sendError(400, "port must be between 1 and 65535");
+            return;
+        }
+        next.port = body["port"].as<uint16_t>();
+    }
+
+    setMqttConfig(next);
+    sendMqtt();
+}
+
 static void handleGetInfo() {
     JsonDocument doc;
     doc["deviceName"] = thermostat->settings.deviceName;
@@ -483,6 +542,8 @@ void registerApiRoutes(WebServer& webServer, Thermostat& current) {
     server->on("/api/settings", HTTP_GET, sendSettings);
     server->on("/api/settings", HTTP_PUT, handlePutSettings);
     server->on("/api/info", HTTP_GET, handleGetInfo);
+    server->on("/api/mqtt", HTTP_GET, sendMqtt);
+    server->on("/api/mqtt", HTTP_PUT, handlePutMqtt);
     server->on("/api/schedule", HTTP_GET, sendSchedule);
     server->on("/api/schedule", HTTP_PUT, handlePutSchedule);
     server->on("/api/presets", HTTP_GET, handleGetPresets);

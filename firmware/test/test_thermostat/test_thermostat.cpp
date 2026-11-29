@@ -286,6 +286,47 @@ static void test_parse_mode_rejects_unknown() {
     TEST_ASSERT_EQUAL(Mode::Away, mode);
 }
 
+static void test_ha_mode_and_preset_for_each_mode() {
+    TEST_ASSERT_EQUAL_STRING("off", haHvacMode(Mode::Off));
+    TEST_ASSERT_EQUAL_STRING("auto", haHvacMode(Mode::Auto));
+    TEST_ASSERT_EQUAL_STRING("heat", haHvacMode(Mode::Manual));
+    TEST_ASSERT_EQUAL_STRING("heat", haHvacMode(Mode::Away));
+    TEST_ASSERT_EQUAL_STRING("none", haPreset(Mode::Off));
+    TEST_ASSERT_EQUAL_STRING("none", haPreset(Mode::Auto));
+    TEST_ASSERT_EQUAL_STRING("none", haPreset(Mode::Manual));
+    TEST_ASSERT_EQUAL_STRING("away", haPreset(Mode::Away));
+}
+
+static void test_mode_from_ha_hvac() {
+    Mode mode = Mode::Away;
+    TEST_ASSERT_TRUE(modeFromHaHvac("off", mode));
+    TEST_ASSERT_EQUAL(Mode::Off, mode);
+    TEST_ASSERT_TRUE(modeFromHaHvac("auto", mode));
+    TEST_ASSERT_EQUAL(Mode::Auto, mode);
+    TEST_ASSERT_TRUE(modeFromHaHvac("heat", mode));
+    TEST_ASSERT_EQUAL(Mode::Manual, mode);
+
+    mode = Mode::Away;
+    TEST_ASSERT_FALSE(modeFromHaHvac("cool", mode));
+    TEST_ASSERT_FALSE(modeFromHaHvac(nullptr, mode));
+    TEST_ASSERT_EQUAL(Mode::Away, mode);
+}
+
+static void test_mode_from_ha_preset() {
+    const Mode modes[] = {Mode::Off, Mode::Auto, Mode::Manual, Mode::Away};
+    for (Mode current : modes) {
+        Mode mode = current;
+        TEST_ASSERT_TRUE(modeFromHaPreset(current, "away", mode));
+        TEST_ASSERT_EQUAL(Mode::Away, mode);
+
+        TEST_ASSERT_TRUE(modeFromHaPreset(current, "none", mode));
+        TEST_ASSERT_EQUAL(current == Mode::Away ? Mode::Auto : current, mode);
+
+        TEST_ASSERT_FALSE(modeFromHaPreset(current, "eco", mode));
+        TEST_ASSERT_FALSE(modeFromHaPreset(current, nullptr, mode));
+    }
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(test_defaults_are_valid);
@@ -320,5 +361,8 @@ int main() {
     RUN_TEST(test_settings_error_messages);
     RUN_TEST(test_mode_names_round_trip);
     RUN_TEST(test_parse_mode_rejects_unknown);
+    RUN_TEST(test_ha_mode_and_preset_for_each_mode);
+    RUN_TEST(test_mode_from_ha_hvac);
+    RUN_TEST(test_mode_from_ha_preset);
     return UNITY_END();
 }

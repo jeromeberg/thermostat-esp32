@@ -101,3 +101,17 @@ bool setMode(Thermostat& thermostat, Mode mode);
 void onScheduleChanged(Thermostat& thermostat, const LocalTime& now);
 
 bool clampPresets(Schedule& schedule, const Settings& settings);
+
+/* HOME ASSISTANT */
+
+/** "off", "auto" or "heat". Manual and Away both report "heat". */
+const char* haHvacMode(Mode mode);
+
+/** "away" in Away, "none" otherwise. */
+const char* haPreset(Mode mode);
+
+/** false for an unknown name. */
+bool modeFromHaHvac(const char* name, Mode& mode);
+
+/** Preset "none" leaves Away for Auto and keeps any other mode. */
+bool modeFromHaPreset(Mode current, const char* name, Mode& mode);

@@ -42,17 +42,62 @@ async function saveSettings(event) {
   }
 }
 
+const MQTT_STATUS_TEXT = {
+  disabled: "Disabled",
+  connecting: "Connecting to the broker...",
+  connected: "Connected",
+};
+
+async function loadMqtt() {
+  const mqtt = await api("GET", "/api/mqtt");
+  const form = $("mqtt-form");
+  form.elements.host.value = mqtt.host;
+  form.elements.port.value = mqtt.port;
+  form.elements.user.value = mqtt.user;
+  form.elements.password.value = "";
+  form.elements.password.placeholder = mqtt.hasPassword ? "Unchanged" : "";
+  $("mqtt-status").textContent = `Status: ${MQTT_STATUS_TEXT[mqtt.status] || mqtt.status}`;
+}
+
+/** A blank password keeps the saved one. */
+function readMqttForm() {
+  const form = $("mqtt-form");
+  const body = {
+    host: form.elements.host.value.trim(),
+    port: Number(form.elements.port.value),
+    user: form.elements.user.value.trim(),
+  };
+  if (form.elements.password.value !== "") {
+    body.password = form.elements.password.value;
+  }
+  return body;
+}
+
+async function saveMqtt(event) {
+  event.preventDefault();
+  const message = $("mqtt-message");
+  try {
+    await api("PUT", "/api/mqtt", readMqttForm());
+    showMessage(message, "Saved.", "ok");
+    await loadMqtt();
+  } catch (error) {
+    showMessage(message, error.message, "error");
+  }
+}
+
 export const settingsView = {
   html,
 
   init(appContext) {
     context = appContext;
     $("settings-form").addEventListener("submit", saveSettings);
+    $("mqtt-form").addEventListener("submit", saveMqtt);
   },
 
   async open() {
     showMessage($("settings-message"), "");
-    await loadSettings();
+    showMessage($("mqtt-message"), "");
+    await Promise.all([loadSettings(), loadMqtt()]);
   },
 
   onConfigChanged: loadSettings,
