@@ -10,7 +10,7 @@ The case is 3D printed and the project can be assembled for less than $25.
 <table>
 <tr>
 <td><img src="./docs/assets/schedule.png" alt="Web UI" width="300px" /></td>
-<td><img src="./docs/assets/ha.png" alt="Home Assistant" width="300px" /><td>
+<td><img src="./docs/assets/ha.png" alt="Home Assistant" width="300px" /></td>
 </tr>
 </table>
 
