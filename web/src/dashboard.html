@@ -1,0 +1,40 @@
+<ul id="errors" class="errors"></ul>
+
+<div class="card target">
+  <button id="target-down" class="step" aria-label="Lower target">&minus;</button>
+  <div>
+    <div class="label">Target</div>
+    <div id="target" class="big">--</div>
+  </div>
+  <button id="target-up" class="step" aria-label="Raise target">+</button>
+</div>
+<p id="target-message" class="message"></p>
+
+<div class="card grid">
+  <div>
+    <div class="label">Temperature</div>
+    <div id="current">--</div>
+  </div>
+  <div>
+    <div class="label">Humidity</div>
+    <div id="humidity">--</div>
+  </div>
+  <div>
+    <div class="label">Heating</div>
+    <div id="heating">--</div>
+  </div>
+  <div>
+    <div class="label">Override</div>
+    <div id="override">None</div>
+  </div>
+</div>
+
+<div class="card">
+  <label for="mode" class="label">Mode</label>
+  <select id="mode">
+    <option value="off">Off</option>
+    <option value="auto">Schedule</option>
+    <option value="manual">Manual</option>
+    <option value="away">Away</option>
+  </select>
+</div>

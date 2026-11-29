@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thermostat setup</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 24px 16px;
+        background: #f4f4f4;
+        color: #222;
+      }
+      main {
+        max-width: 360px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+      }
+      h1 {
+        font-size: 1.3em;
+        margin-top: 0;
+      }
+      label {
+        display: block;
+        margin-top: 12px;
+        font-size: 0.9em;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px;
+        margin-top: 4px;
+        font-size: 1em;
+      }
+      button {
+        width: 100%;
+        margin-top: 20px;
+        padding: 12px;
+        font-size: 1em;
+        border: 0;
+        border-radius: 6px;
+        background: #1565c0;
+        color: #fff;
+      }
+      button:disabled {
+        background: #999;
+      }
+      #message {
+        margin-top: 16px;
+        min-height: 1.4em;
+      }
+      .error {
+        color: #c62828;
+      }
+      .ok {
+        color: #2e7d32;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Thermostat Wi-Fi setup</h1>
+      <form id="form">
+        <label
+          >Network name (SSID)
+          <input id="ssid" required maxlength="32" autocomplete="off" autocapitalize="none" />
+        </label>
+        <label
+          >Password
+          <input id="password" type="text" maxlength="64" />
+        </label>
+        <button id="submit" type="submit">Connect</button>
+      </form>
+      <p id="message"></p>
+    </main>
+    <script>
+      const form = document.getElementById("form");
+      const submit = document.getElementById("submit");
+      const message = document.getElementById("message");
+
+      function showMessage(text, kind) {
+        message.textContent = text;
+        message.className = kind || "";
+      }
+
+      async function pollStatus() {
+        try {
+          const response = await fetch("/api/setup/status");
+          const status = await response.json();
+          if (status.status === "connecting") {
+            setTimeout(pollStatus, 1000);
+            return;
+          }
+          if (status.status === "connected") {
+            showMessage(
+              "Connected. The thermostat restarts and joins your network. Reconnect your phone to your Wi-Fi.",
+              "ok",
+            );
+            return;
+          }
+          showMessage(status.error || "Could not connect.", "error");
+        } catch (e) {
+          // The access point can drop for a moment while the thermostat tries the network.
+          setTimeout(pollStatus, 1000);
+          return;
+        }
+        submit.disabled = false;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        showMessage("Connecting...");
+
+        const body = {
+          ssid: document.getElementById("ssid").value,
+          password: document.getElementById("password").value,
+        };
+
+        try {
+          const response = await fetch("/api/setup/wifi", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          if (response.status !== 202) {
+            const result = await response.json();
+            showMessage(result.error || "Request failed.", "error");
+            submit.disabled = false;
+            return;
+          }
+          setTimeout(pollStatus, 1000);
+        } catch (e) {
+          showMessage("Request failed.", "error");
+          submit.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
