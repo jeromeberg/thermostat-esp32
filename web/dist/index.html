@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thermostat</title>
+    <script type="module" crossorigin src="/app.js"></script>
+    <link rel="stylesheet" crossorigin href="/style.css">
+  </head>
+  <body>
+    <header>
+      <h1 id="device-name">Thermostat</h1>
+      <span id="clock">--:--</span>
+    </header>
+
+    <nav>
+      <a class="tab" href="/" data-tab="dashboard">Dashboard</a>
+      <a class="tab" href="/schedule" data-tab="schedule">Schedule</a>
+      <a class="tab" href="/settings" data-tab="settings">Settings</a>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="panel" hidden></section>
+      <section id="schedule" class="panel" hidden></section>
+      <section id="settings" class="panel" hidden></section>
+    </main>
+
+  </body>
+</html>
